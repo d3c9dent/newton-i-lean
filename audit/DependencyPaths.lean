@@ -2,7 +2,7 @@ import NewtonI
 import Lean.Util.FoldConsts
 
 /-!
-Compute a shortest path of direct local references from the final proof
+Compute a shortest path of direct local references from each revised proof
 to each reachable named checkpoint. A reference can occur in a type or
 a body. A checkpoint reported as OTHER is checked separately. Each path
 is verified against the constants in the imported Lean environment.
@@ -16,24 +16,18 @@ private def owned (m : Name) : Bool :=
 set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
-  let root := `NewtonI.Specification.verified
-  let mut visited : NameSet := {}
-  let mut prev : Std.HashMap Name Name := {}
-  let mut queue := #[root]
-  let mut index := 0
-  while index < queue.size do
-    let n := queue[index]!
-    index := index + 1
-    if visited.contains n then continue
-    let some ci := env.find? n | continue
-    let some i := env.getModuleIdxFor? n | continue
-    unless owned env.allImportedModuleNames[i.toNat]! do continue
-    visited := visited.insert n
-    for k in ci.getUsedConstantsAsSet.toArray.qsort Name.lt do
-      if !visited.contains k && !prev.contains k then
-        queue := queue.push k
-        prev := prev.insert k n
   let probes := [
+    `NewtonI.Specification.Review.counts,
+    `NewtonI.Specification.Review.recover,
+    `NewtonI.Specification.Review.from_counts,
+    `NewtonI.Specification.Review.fixedLabels_iff,
+    `NewtonI.Specification.Review.all_labels_iff,
+    `NewtonI.Specification.Review.maxPeak_eq,
+    `NewtonI.Specification.Review.statement_iff,
+    `NewtonI.Specification.Review.theorem_A_revised,
+    `NewtonI.Specification.Review.fixed_label_statement,
+    `NewtonI.Specification.Review.p_tv_of_label_rate,
+    `NewtonI.Specification.Review.p_tv_revised,
     `NewtonI.Statement.finite_observables,
     `NewtonI.theorem_A,
     `NewtonI.independent_physical_phases,
@@ -163,20 +157,38 @@ run_cmd do
     `NewtonI.Physical.SyncPin.read_time,
     `NewtonI.Physical.SyncPin.read_traverse,
     `NewtonI.Physical.PinLedger.l_goodtimes_list]
-  for n in probes do
-    let some (.thmInfo _) := env.find? n | throwError "not a theorem {n}"
-    let some i := env.getModuleIdxFor? n | throwError "missing module {n}"
-    let m := env.allImportedModuleNames[i.toNat]!
-    if visited.contains n then
-      let mut k := n
-      let mut names := [n]
-      while k != root do
-        let some p := prev[k]? | throwError "missing predecessor {k}"
-        let some ci := env.find? p | throwError "missing predecessor declaration {p}"
-        unless ci.getUsedConstantsAsSet.contains k do throwError "bad edge {p} {k}"
-        names := p :: names
-        k := p
-      let s := String.intercalate " → " (names.map toString)
-      logInfo m!"ROUTE\t{n}\t{m}\t{s}"
-    else logInfo m!"OTHER\t{n}\t{m}\t-"
-  logInfo m!"TOTAL {visited.toArray.size} {probes.length}"
+  for root in [`NewtonI.Specification.Review.theorem_A_revised,
+      `NewtonI.Specification.Review.p_tv_revised] do
+    let mut visited : NameSet := {}
+    let mut prev : Std.HashMap Name Name := {}
+    let mut queue := #[root]
+    let mut index := 0
+    while index < queue.size do
+      let n := queue[index]!
+      index := index + 1
+      if visited.contains n then continue
+      let some ci := env.find? n | continue
+      let some i := env.getModuleIdxFor? n | continue
+      unless owned env.allImportedModuleNames[i.toNat]! do continue
+      visited := visited.insert n
+      for k in ci.getUsedConstantsAsSet.toArray.qsort Name.lt do
+        if !visited.contains k && !prev.contains k then
+          queue := queue.push k
+          prev := prev.insert k n
+    for n in probes do
+      let some (.thmInfo _) := env.find? n | throwError "not a theorem {n}"
+      let some i := env.getModuleIdxFor? n | throwError "missing module {n}"
+      let m := env.allImportedModuleNames[i.toNat]!
+      if visited.contains n then
+        let mut k := n
+        let mut names := [n]
+        while k != root do
+          let some p := prev[k]? | throwError "missing predecessor {k}"
+          let some ci := env.find? p | throwError "missing predecessor declaration {p}"
+          unless ci.getUsedConstantsAsSet.contains k do throwError "bad edge {p} {k}"
+          names := p :: names
+          k := p
+        let s := String.intercalate " → " (names.map toString)
+        logInfo m!"ROUTE\t{root}\t{n}\t{m}\t{s}"
+      else logInfo m!"OTHER\t{root}\t{n}\t{m}\t-"
+    logInfo m!"TOTAL {root} {visited.toArray.size} {probes.length}"

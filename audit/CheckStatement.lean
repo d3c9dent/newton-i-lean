@@ -1,6 +1,6 @@
 import NewtonI
 
-/-! Inspect the complete hypotheses and the quantitative definitions of the three
+/-! Inspect the complete hypotheses and the quantitative definitions of all five
 main entry points. Every named mathematical checkpoint below is axiom-checked.
 The companion traversal reports which exact declarations occur in the
 proof and distinguishes them from alternative formulations. -/
@@ -349,3 +349,33 @@ proof and distinguishes them from alternative formulations. -/
 #print axioms NewtonI.Physical.SyncPin.read_traverse
 #check @NewtonI.Physical.PinLedger.l_goodtimes_list
 #print axioms NewtonI.Physical.PinLedger.l_goodtimes_list
+
+/-! Revised path quantifiers and tail event. -/
+#print NewtonI.Specification.Review.FixedLimits
+#print NewtonI.Specification.Review.FixedLabels
+#print NewtonI.Specification.Review.maxPeak
+#print NewtonI.Specification.Review.TheoremA_revised
+#print NewtonI.Specification.Review.TVConclusion
+#print NewtonI.Specification.Review.PropositionTV
+#check @NewtonI.Specification.Review.counts
+#print axioms NewtonI.Specification.Review.counts
+#check @NewtonI.Specification.Review.recover
+#print axioms NewtonI.Specification.Review.recover
+#check @NewtonI.Specification.Review.from_counts
+#print axioms NewtonI.Specification.Review.from_counts
+#check @NewtonI.Specification.Review.fixedLabels_iff
+#print axioms NewtonI.Specification.Review.fixedLabels_iff
+#check @NewtonI.Specification.Review.all_labels_iff
+#print axioms NewtonI.Specification.Review.all_labels_iff
+#check @NewtonI.Specification.Review.maxPeak_eq
+#print axioms NewtonI.Specification.Review.maxPeak_eq
+#check @NewtonI.Specification.Review.statement_iff
+#print axioms NewtonI.Specification.Review.statement_iff
+#check @NewtonI.Specification.Review.theorem_A_revised
+#print axioms NewtonI.Specification.Review.theorem_A_revised
+#check @NewtonI.Specification.Review.fixed_label_statement
+#print axioms NewtonI.Specification.Review.fixed_label_statement
+#check @NewtonI.Specification.Review.p_tv_of_label_rate
+#print axioms NewtonI.Specification.Review.p_tv_of_label_rate
+#check @NewtonI.Specification.Review.p_tv_revised
+#print axioms NewtonI.Specification.Review.p_tv_revised

@@ -18,8 +18,10 @@ BUILT = ROOT / ".lake/build"
 LIB = BUILT / "lib/lean"
 PACKAGES = ROOT / ".lake/packages"
 PROJECTS = ("NewtonI", "CoulombR3", "ColdMeanField")
+MAIN = "NewtonI.Specification.Review.theorem_A_revised"
+TV = "NewtonI.Specification.Review.p_tv_revised"
 TARGETS = ("NewtonI.theorem_A", "NewtonI.independent_physical_phases",
-           "NewtonI.Specification.verified")
+           "NewtonI.Specification.verified", MAIN, TV)
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 RECORD = ROOT / "audit/inputs.sha256"
 CONFIG = {"lean-toolchain", "lake-manifest.json", "lakefile.toml"}
@@ -75,6 +77,9 @@ def inputs():
         body = (ROOT / modules[name]).read_text(encoding="utf-8")
         if name == "NewtonI.Specification":
             check(re.findall(r"(?m)^import (.*)$", body) == ["Mathlib"], "Non-standalone target")
+        if name == "NewtonI.RevisedStatement":
+            check(re.findall(r"(?m)^import (.*)$", body) == ["NewtonI.Specification"],
+                  "Unexpected import in revised statements")
         for dep in re.findall(r"(?m)^[ \t]*(?:(?:public|private|meta) )*import +([\w.]+)", body):
             if dep.split(".")[0] != "Mathlib":
                 check(dep.split(".")[0] in PROJECTS, "Unexpected import " + dep)
@@ -178,28 +183,46 @@ def validate(modules, main, audit, replay, paths):
     check({s.strip() for s in ax[1].split(",")} == ALLOWED, "Unexpected library axioms")
     spec = re.search(r"(?m)^SPEC declarations=(\d+) other_local_modules=0$", audit)
     check(spec and int(spec[1]) > 0, "Missing Mathlib-only specification audit")
+    revised_spec = re.search(r"(?m)^REVISED_SPEC declarations=(\d+) other_local_modules=0$", audit)
+    tv_spec = re.search(r"(?m)^TV_SPEC declarations=(\d+) other_local_modules=0$", audit)
+    check(revised_spec and tv_spec and min(int(revised_spec[1]), int(tv_spec[1])) > 0,
+          "Missing revised specification audit")
     traces = {n: {"declarations": int(d), "modules": int(m)} for n, d, m in re.findall(
         r"(?m)^TRACE ([\w.]+) declarations=(\d+) modules=(\d+) skipped=0$", audit)}
     check(set(traces) == set(TARGETS), "Proof dependency traversal failed")
     required = set(re.findall(r"(?m)^REFERENCE ([\w.]+)$", audit))
     check(len(required) == 45 and required <= expected,
           "Missing or unnamed proof checkpoints")
-    path_rows = re.findall(r"(?m)^(ROUTE|OTHER)\t([^\t\n]+)\t([^\t\n]+)\t(.+)$", paths)
-    totals = re.search(r"(?m)^TOTAL (\d+) (\d+)$", paths)
-    check(totals and int(totals[1]) == traces[TARGETS[-1]]["declarations"]
-          and int(totals[2]) == len(path_rows) == len(expected)
-          and {row[1] for row in path_rows} == expected, "Incomplete dependency paths")
-    used = set()
-    for mode, target, owner, path in path_rows:
-        check(owner in modules, "Unexpected owner of " + target)
-        if mode == "OTHER":
-            check(path == "-", "Invalid separate checkpoint " + target)
-        else:
-            chain = path.split(" → ")
-            check(chain[0] == TARGETS[-1] and chain[-1] == target and len(chain) == len(set(chain)),
-                  "Invalid reference path to " + target)
-            used.add(target)
-    check(required <= used and set(TARGETS) <= used, "Required branch disconnected")
+    path_rows = re.findall(r"(?m)^(ROUTE|OTHER)\t([^\t\n]+)\t([^\t\n]+)\t([^\t\n]+)\t(.+)$", paths)
+    totals = re.findall(r"(?m)^TOTAL ([\w.]+) (\d+) (\d+)$", paths)
+    check(len(totals) == 2 and {root for root, _, _ in totals} == {MAIN, TV}
+          and len(path_rows) == 2 * len(expected), "Missing proof root")
+    reached = {}
+    for root, size, count in totals:
+        rows = [(mode, n, m, path) for mode, src, n, m, path in path_rows if src == root]
+        check(int(size) == traces[root]["declarations"] and int(count) == len(rows) == len(expected)
+              and {row[1] for row in rows} == expected, "Incomplete paths from " + root)
+        used = set()
+        for mode, target, owner, path in rows:
+            check(owner in modules, "Unexpected owner of " + target)
+            if mode == "OTHER":
+                check(path == "-", "Invalid separate checkpoint " + target)
+            else:
+                chain = path.split(" → ")
+                check(chain[0] == root and chain[-1] == target and len(chain) == len(set(chain)),
+                      "Invalid reference path to " + target)
+                used.add(target)
+        reached[root] = used
+    check(required <= reached[MAIN] and set(TARGETS) - {TV} <= reached[MAIN]
+          and {"NewtonI.Specification.Review.statement_iff",
+               "NewtonI.Specification.Review.fixedLabels_iff",
+               "NewtonI.Specification.Review.maxPeak_eq"} <= reached[MAIN],
+          "Required Theorem A branch disconnected")
+    check({TV, "NewtonI.Rates.label_rate", "NewtonI.VP.Picard.Initial.proposition_tv",
+           "NewtonI.Specification.Review.p_tv_of_label_rate",
+           "NewtonI.Specification.Review.recover"} <= reached[TV]
+          and "NewtonI.theorem_A" not in reached[TV], "Missing direct proof of total variation")
+    used = reached[MAIN] | reached[TV]
     r = re.search(r"(?m)^REPLAY declarations=(\d+) theorems=(\d+) helpers=(\d+)$", replay)
     check(r and int(r[1]) + int(r[3]) == int(a[2]) and r[2] == a[3] and r[3] == a[4],
           "Replay counts differ from the audit")
@@ -227,7 +250,9 @@ def validate(modules, main, audit, replay, paths):
             "spec_declarations": int(spec[1]), "safe_replay": int(r[1]), "local_replay": int(full[1]),
             "execution_helpers": int(r[3]), "partial": int(full[2]), "unsafe": int(full[3]),
             "skipped_theorems": 0, "skipped_declarations": 0,
-            "named_in_graph": len(used), "named_separate": len(expected - used),
+            "revised_spec_declarations": int(revised_spec[1]), "tv_spec_declarations": int(tv_spec[1]),
+            "named_in_graph": len(reached[MAIN]), "named_in_tv_graph": len(reached[TV]),
+            "named_in_either_graph": len(used), "named_separate": len(expected - used),
             "named_axiom_checks": len(expected), "required_checkpoints": len(required),
             "axioms": sorted(ALLOWED), "traces": traces}
 

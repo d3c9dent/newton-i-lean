@@ -1770,6 +1770,8 @@ import NewtonI.Statement.Transport
 import NewtonI.Independent
 import NewtonI.Specification
 import NewtonI.SpecificationProof
+import NewtonI.RevisedStatement
+import NewtonI.RevisedPaths
 
 import NewtonI.Warm.Density
 import NewtonI.Warm.Covariance
@@ -1782,8 +1784,12 @@ import NewtonI.Occupy.FixedPaper
 
 /-! # The short-time Newtonian mean-field limit with independent initial data
 
-The proof of the Mathlib-only statement is `NewtonI.Specification.verified`
-in `NewtonI.SpecificationProof`. The two other entry points are `NewtonI.theorem_A` in `NewtonI.TheoremA` and
+The revised statements are in `NewtonI.RevisedStatement`. Their proofs are
+`NewtonI.Specification.Review.theorem_A_revised` and
+`NewtonI.Specification.Review.p_tv_revised` in `NewtonI.RevisedPaths`.
+The original Mathlib-only statement is proved by `NewtonI.Specification.verified`
+in `NewtonI.SpecificationProof`. Other entry points include
+`NewtonI.theorem_A` in `NewtonI.TheoremA` and
 `NewtonI.independent_physical_phases` in `NewtonI.Independent`. The latter
 spells out the equations, the initial density and the observables.
 This module also checks the auxiliary estimates in the development. -/

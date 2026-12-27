@@ -2,23 +2,29 @@
 
 ## Statement and scope
 
-[Specification.lean](NewtonI/Specification.lean) is a self-contained mathematical target importing only Mathlib. It contains the equations, the sampling law, the observation maps and [the complete proposition](NewtonI/Specification.lean#L196). [SpecificationProof.lean](NewtonI/SpecificationProof.lean) proves the closed theorem `NewtonI.Specification.verified : NewtonI.Specification.TheoremA`. The assumptions about the initial probability density occur inside that universally quantified proposition.
+[RevisedStatement.lean](NewtonI/RevisedStatement.lean) defines two propositions using only [Specification.lean](NewtonI/Specification.lean) and Mathlib. [RevisedPaths.lean](NewtonI/RevisedPaths.lean) proves both in `NewtonI.Specification.Review`. Their assumptions about the initial density are internal to the universally quantified statements. Neither proof takes a probability estimate as an external assumption.
 
-The challenge for review is the mathematical correspondence of this target to the intended claim. Kernel checking covers the Lean statements and their proofs. This audit supplies definitions and an index for checking the correspondence. It does not certify every line of prose by translation or imply external peer review.
+| Result | Closed proof | Further checks |
+| --- | --- | --- |
+| [Theorem A](NewtonI/RevisedStatement.lean#L51) | [`theorem_A_revised`](NewtonI/RevisedPaths.lean#L76) | [Equivalence to the original statement](NewtonI/RevisedPaths.lean#L72), [path conclusion alone](NewtonI/RevisedPaths.lean#L80) |
+| [Total variation proposition](NewtonI/RevisedStatement.lean#L87) | [`p_tv_revised`](NewtonI/RevisedPaths.lean#L115) | [Same exponent as the labelled estimate](NewtonI/RevisedPaths.lean#L94), [full set of law estimates](NewtonI/RevisedStatement.lean#L77) |
+
+The reference and revised texts have the same 74 labelled theorem, proposition and lemma environments in the same order. In a local byte comparison, 72 were unchanged. The revised targets address the other two, `thm:main` and `p:tv`. The comparison concerns the statement environments. Kernel checking verifies the Lean statements and proofs. Neither check establishes a line-by-line correspondence with the surrounding prose.
 
 | Input | Value |
 | --- | --- |
-| Reference manuscript SHA-256 | `909cd6e2d409ce5ff7fc4336ca41b2508e4e65cf22299804c56dd302c9a9483c` |
+| Revised manuscript SHA-256 | `53918bce1d2c1aa3f85e3a3ffc5a8f977588496da81456394a869489d56c2697` |
+| Original manuscript SHA-256 | `909cd6e2d409ce5ff7fc4336ca41b2508e4e65cf22299804c56dd302c9a9483c` |
 | Lean toolchain | `leanprover/lean4:v4.37.0-rc2` |
 | Lean commit | `97c12b4b3a30da846df0acb6ea9bedffa21428ea` |
 | Mathlib commit | `9f5e3ee2890d150b4b0cd169c90365256c03287b` |
-| Source and configuration digest | `b3314bff7381c94fb45a89bc24ba4a45fe135cfdd4620f3a4f024409528c13a9` |
+| Source and configuration digest | `e06e42bdb2c3eb9d00165f6b72badae7d338c1e9bdcbaebbcc4cca8abc7d6bef` |
 
-[The input list](audit/inputs.sha256) covers the 3,298 local library modules, the three build configuration files and the verification code. To compute the source and configuration digest, use the input lines for the library modules and build configuration files, sorted by relative path. Each line contains the lowercase SHA-256 value, two spaces, the path and a newline. The digest is SHA-256 of those UTF-8 bytes. The verification code is hashed separately in the same list, so it can evolve without changing this identifier for the proof.
+[The input list](audit/inputs.sha256) has SHA-256 `f68a12ab2a1e0808ffdcf47e96833e9bfee9f0abbbd3e295c3391691c4a03c69`. It covers the 3,300 local library modules, the three build configuration files and the verification code. To compute the source and configuration digest, use the input lines for the library modules and build configuration files, sorted by relative path. Each line contains the lowercase SHA-256 value, two spaces, the path and a newline. The digest is SHA-256 of those UTF-8 bytes. The verification code is hashed separately in the same list, so it can evolve without changing this identifier for the proof.
 
 | Library | Modules | Role |
 | --- | ---: | --- |
-| NewtonI | 1,719 | Attractive dynamics, proof, independent statement and example |
+| NewtonI | 1,721 | Attractive dynamics, proof, independent statement and example |
 | CoulombR3 | 1,568 | Shared estimates, geometric and graph arguments and integration machinery |
 | ColdMeanField | 11 | Transitive support libraries |
 
@@ -26,6 +32,8 @@ All local modules are reachable from `NewtonI`. The 1,579 local dependencies out
 
 ## Mathematical checks
 
+* **Fixed labels.** [FixedLimits](NewtonI/RevisedStatement.lean#L24) uses `n : Set.Ici k` for both limits, with k fixed and positive. The first identity gives the product law for the labelled characteristics under the original coupling. The two directions of [fixedLabels_iff](NewtonI/RevisedPaths.lean#L47) restrict to these counts and recover the full limits of any extension. [FixedLabels](NewtonI/RevisedStatement.lean#L38) asserts path total variation one at every n ≥ max(2,k). [TVConclusion](NewtonI/RevisedStatement.lean#L77) states the equivalent finite range 2 ≤ n and 1 ≤ k ≤ n independently of the uniform threshold for one-time estimates.
+* **Tail event.** [maxPeak_eq](NewtonI/RevisedPaths.lean#L67) identifies the maximum on survival with the previous disjunction. The proof of [statement_iff](NewtonI/RevisedPaths.lean#L72) changes only these events and the fixed-label clause. It keeps the threshold, the symmetric Borel event, the rate constants and the order of the quantifiers.
 * **Physical dynamics.** The vector field uses the negative inverse-square force and sums over labels other than the receiving label. The time horizon is the supremum over regular motions with distinct positions. The separately defined observing maps agree with every regular solution before failure. The proof includes measurability, lifetime zero at an initial coincidence, and continuation past the observation time on the good event.
 * **Initial and continuum laws.** The sample is a finite product of Lebesgue densities. The limiting density is smooth on the time strip, has unit mass, solves the transport equation with the attractive field, and is the law transported by the stated characteristics. The density is chosen before the observation time. [FiniteObservables](NewtonI/Specification.lean#L102) gives a common bound on the support, probability normalization for every sample size and time, integrability of the velocity marginal at each spatial point, and integrability of both continuum energy expressions. The comparison uses the Euclidean norm for the gradient bound in the explicit time window.
 * **Joint event.** One particle threshold and one triple of constants apply to the permutation-invariant event, every label count and every tail level. In the label error each label has its own time supremum. For Wasserstein distance the infimum includes all couplings, and the bound includes finiteness of the infimum. Euclidean phase distance induces the uniform metric on continuous paths. The potential error compares positive magnitudes.
@@ -34,74 +42,44 @@ All local modules are reachable from `NewtonI`. The 1,579 local dependencies out
 
 ## Kernel and dependency checks
 
-The verification uses [CheckStatement.lean](audit/CheckStatement.lean), [Axioms.lean](audit/Axioms.lean) and [Replay.lean](audit/Replay.lean). The first prints 129 theorem signatures with their axiom reports and the principal mathematical definitions. The second visits constants by **owning module** so that private and generated declarations are included. It also checks that the target's 57 local declarations all belong to the independent specification.
+The verification uses [CheckStatement.lean](audit/CheckStatement.lean), [Axioms.lean](audit/Axioms.lean) and [Replay.lean](audit/Replay.lean). The first checks 140 named theorems with their axiom reports and the principal mathematical definitions. The second visits constants by **owning module** so that private and generated declarations are included. The original target depends on 57 local declarations belonging to the original statement module. The revised targets depend on 62 and 43 local declarations, respectively, all in the two statement modules. Neither revised target depends on the original sequences padded below the valid label range.
 
 | Root | Local declarations in its dependency graph | Local modules in that graph | Skipped dependencies |
 | --- | ---: | ---: | ---: |
 | `NewtonI.theorem_A` | 27,460 | 2,418 | 0 |
 | `NewtonI.independent_physical_phases` | 27,686 | 2,430 | 0 |
 | `NewtonI.Specification.verified` | 27,787 | 2,432 | 0 |
+| `NewtonI.Specification.Review.theorem_A_revised` | 27,809 | 2,434 | 0 |
+| `NewtonI.Specification.Review.p_tv_revised` | 27,131 | 2,374 | 0 |
 
-The actual dependency graph includes `Run.success_iid`, the two exterior estimates on the original labels, the three diagonal branches, the pin moment estimate, the aggregate bound, the two cycle integrals, `Rates.p_rates`, `Rates.limits_and_tv` and `Extreme.p_extreme`. The audit enforces the presence of 45 such declarations in each of the three graphs.
+The actual dependency graph includes `Run.success_iid`, the two exterior estimates on the original labels, the three diagonal branches, the pin moment estimate, the aggregate bound, the two cycle integrals, `Rates.p_rates`, `Rates.limits_and_tv` and `Extreme.p_extreme`. The audit enforces 45 such dependencies in each of the four formulations of Theorem A. The separate proof of total variation goes through `Rates.label_rate`, `Initial.proposition_tv`, `Statement.fixed` and `Review.recover`. The audit checks these links and excludes a dependency on `NewtonI.theorem_A` in that proof.
 
-[DependencyPaths.lean](audit/DependencyPaths.lean) searches the local references in declaration types and bodies, starting at `NewtonI.Specification.verified`. Of the 129 named checkpoints, **89 are reachable**, including the root, and **40 are separate results**. In `verification/<run>/paths.log`, `ROUTE` shows one shortest chain of direct references. `OTHER` identifies a separately checked theorem such as a graph theorem, an example or a more general presentation of an estimate. A shared mathematical argument can occur in two statements even if one does not invoke the other. For instance, the main proof uses the individual exterior and diagonal branches and the book selection bound. The three combined statements `p_outside_closed`, `p_diag_uniform_closed` and `l_goodtimes_list` are available separately.
+[DependencyPaths.lean](audit/DependencyPaths.lean) searches both declaration types and bodies from each revised root. Of 140 named checkpoints, 97 are reachable from the revised Theorem A and 81 from the revised total variation proposition. In total 99 occur in one or both graphs and 41 are separately checked. Each line of `verification/<run>/paths.log` marked `ROUTE` gives one shortest chain of direct references from the indicated root. `OTHER` records no path from that root. For instance, the main proof uses the individual exterior and diagonal branches and the book selection bound. The three combined statements `p_outside_closed`, `p_diag_uniform_closed` and `l_goodtimes_list` are available separately.
 
-* There are **48,662 distinct local declarations**, including **36,025 theorems**. All 129 named axiom queries return exactly `propext`, `Classical.choice` and `Quot.sound`. There are no local axiom declarations.
-* The replay starts with Mathlib and reads the local compiled modules as data. The first pass verifies **48,615 safe declarations**, including every theorem, with the execution helpers absent. A second pass checks **47 compiler-generated definitions**, consisting of 42 partial `_unsafe_rec` definitions and 5 unsafe `ctorIdx._impl` definitions. They retain their original safety flags and are checked both separately and together. None occurs in a main proof graph. The final kernel environment is checked against every distinct local declaration, including bodies, binder annotations and regenerated recursor rules.
+* There are **48,695 distinct local declarations**, including **36,052 theorems**. All 140 named axiom queries return exactly `propext`, `Classical.choice` and `Quot.sound`. There are no local axiom declarations.
+* The replay starts with Mathlib and reads the local compiled modules as data. The first pass verifies **48,648 safe declarations**, including every theorem, with the execution helpers absent. A second pass checks **47 compiler-generated definitions**, consisting of 42 partial `_unsafe_rec` definitions and 5 unsafe `ctorIdx._impl` definitions. They retain their original safety flags and are checked both separately and together. None occurs in a main proof graph. The final kernel environment is checked against every distinct local declaration, including bodies, binder annotations and regenerated recursor rules.
 * **Controls.** For each of the 47 companions, the verification requires kernel rejection of an ill-formed type, a wrong body, and a safe alias referring to the companion. It also checks acceptance of the safe alias using the parent definition. For the 42 recursive companions, it tests rejection when the recursive block is removed. These checks concern declaration typing and the safety boundary. No termination claim is made for generated execution code.
 * Across separate import branches, the reader finds 95 identical copies and one additional proof of the same theorem, `CoulombR3.Section2.eventually_const_mul_rpow_le`, in [Paths](CoulombR3/Section2/Paths.lean#L218) and [Remainder](CoulombR3/Section2/Remainder.lean#L32). The second proof is also checked under a fresh in-memory name.
-* Starting at the safe declarations and the extra proof, the traversal of **121,393** distinct constants includes referenced Mathlib and Lean declarations. It finds only the same three axioms. This traversal reads actual constants independently of the stored axiom summaries.
+* Starting at the safe declarations and the extra proof, the traversal of **121,427** distinct constants includes referenced Mathlib and Lean declarations. It finds only the same three axioms. This traversal reads actual constants independently of the stored axiom summaries.
 
 The dependency source includes two ordinary proved lemmas named `admit` in [SpeedCover](CoulombR3/Section3/SpeedCover.lean#L70) and [SpreadAdmit](CoulombR3/Section3/SpreadAdmit.lean#L55). Their uses are applications of those declarations. The kernel and axiom checks also cover these files.
 
 ## Build and reproducibility
 
-The checked release uses the source and configuration digest above. The SHA-256 of [the complete input manifest](audit/inputs.sha256) is `3f37db4de9af13d10176edde5ab6219e95c36504338f480dac1bf20610538e67`. The verification was run on arm64 macOS with the pinned Lean release and two threads. Both the development tree and the separate release build passed `lake build NewtonI`. All nine external dependencies matched the revisions in the lock file. The release search path contained the nine package libraries, the release library and the toolchain, with no path back to the development tree.
+On 27 December 2026, `lake build NewtonI` passed in the original project. A second build of the standalone package passed with the locked dependencies. The two revised modules and the root were compiled in both projects. The unchanged modules reused build artifacts from the [previously checked source builds](https://github.com/d3c9dent/newton-i-lean/blob/ce26dfed1d1a19464a0272985292a43aaef188f5/AUDIT.md#build-and-reproducibility). The current run performed a full kernel replay over Mathlib.
 
-The isolated build started with the locked external package caches and **zero local project artifacts**. Its first stage compiled 3,288 modules from source. The second stage added ten modules for the independent statement, the example and the fixed kernel estimate, and rebuilt two updated entry points, `NewtonI.Independent` and `NewtonI`. Together the build logs account for all 3,298 local modules. The final build completed 24,977 Lake jobs. Warnings include deprecated syntax, names, unused arguments and linter suggestions. The signatures, axiom reports, local reference paths and declaration replay logs matched byte for byte between the release and the development tree.
-
-The verification code checks the input manifest, graph reachability, locked dependency revisions, the build artifact set, named theorems, axiom dependencies, key paths and the replay counts. In local control runs it detected a changed source, an unimported source even with an updated digest, an unauthorized import in the standalone statement, missing references, an unexpected axiom and incomplete replay reports. See the [build and verification instructions](README.md#verify).
-
-**The additional single build passed on 27 December 2026.** A second isolated directory started with the complete snapshot of all 3,298 library modules and zero local build artifacts. The command `python3 scripts/verify.py --skip-cache --compact` produced a build log entry and a compiled module for every local source. The log recorded 24,977 Lake jobs. The complete verification took 9,558.9 seconds. There were 1,628 warning lines. The same four verification logs matched both the two-stage build and the original project. These runs used the pinned external caches. They did not test a network download from an empty cache.
-
-After this run started, two verification files, `audit/Replay.lean` and `scripts/export_check.py`, gained the optional full export. The earlier manifest had SHA-256 `0a4ac806462607f12a44d167b5b37c193bd8595d8105a8cb170601544c8eece1`. The library sources, build configuration and main verification driver remained unchanged. Both export modes were tested with the published scripts. The named export reproduced the same SHA-256.
-
-After the single build passed, the verification scripts from [the initial release](https://github.com/d3c9dent/newton-i-lean/commit/5b2f41253bbfe5faf81428b4197f9e18e907928e) were run on the fresh artifacts using `python3 scripts/verify.py --skip-cache`. This took 195.1 seconds and checked all 3,307 input hashes. No library module was rebuilt. The results again matched the original project, the two-stage build and the single build. The following hashes identify the common logs in these runs.
+The standalone command `python3 scripts/verify.py --skip-cache` checked all 3,309 input hashes before and after verification. It started with 3,298 local artifacts from the previous version. Lake compiled both new modules and rebuilt the root. It validated the 9 pinned dependency revisions and 11 search directories. The original and standalone environments gave byte-identical statement, axiom and dependency path logs. The table gives the standalone verification log digests.
 
 | Log | SHA-256 |
 | --- | --- |
-| `axioms.log` | `0809c1c48790f65c39f1d4bc4471d887f6492b1eed68c8791aecb1bfadd2d5dc` |
-| `paths.log` | `9448ee32e6b2e715e8aadcb631e832981d5111592a1b272527e2b56b725f4aa3` |
-| `replay.log` | `de5738ddf072078ef40e893c08ab6e7912519ffc939097dc0fc09a59e10bbdfe` |
-| `statement.log` | `137730bcb7ef5b593aaddf37535ce5c35102f0d437946fb702fedd5d15248713` |
+| `axioms.log` | `6f5431c06fca176d896805b0054600949ffb9cffc137087a09da995f04d11812` |
+| `paths.log` | `eb3742b2ac440fc74829190705cc8f9bc0221a447780b5961556bf6ffd80547a` |
+| `replay.log` | `a41f8993e3598048af281d04dfe307f1f1bdba52805387979f931701491e87b2` |
+| `statement.log` | `6cc3a6cab54aadf27b02963551f878a5bc11a331f46e6dc47035fae981f0dd29` |
 
-## Exported proof checks
+In a separate local test, 27 positive and negative cases checked the validator. They included a changed source, an unreferenced module, a statement importing proof code, missing axiom checks, an omitted proof, a removed equivalence and a disconnected labelled rate.
 
-[The export driver](scripts/export_check.py) runs five programs from the pinned toolchain. All five returned status zero on **both** exports. The two checks use the same proof sources and common infrastructure, including the export format. The program count does not measure the number of independent implementations.
-
-| Scope | Roots | Theorem records including dependencies | Declarations including constructors and recursors | Bytes |
-| --- | ---: | ---: | ---: | ---: |
-| Named statements | 129 | 77,395 | 100,778 | 1,180,646,272 |
-| All safe local declarations and the additional proof | 48,616 | 92,667 | 122,305 | 1,601,964,127 |
-
-* Named export SHA-256 is `d5f0b5d267a5c101fca1839dfb51497d726b628cc854d0e93b14126b2da05948`.
-* Full export SHA-256 is `b67efa8d457162537e7524124111f691267781502edf80dc05f542795c00bf79`.
-
-The full inventory contains 36,026 local theorem proof terms, including the additional proof. Both exports contain only safe declarations and the three stated axioms. Each named theorem occurs with a proof term. The type node of `NewtonI.Specification.verified` references exactly `NewtonI.Specification.TheoremA`. Run with `--keep-export` to retain the generated file. These identifiers describe the tested exports, including the particular ordering of expressions.
-
-A separate local traversal read all 28,521,693 expression records of the full export directly. It recovered the three local graph sizes above, the 57 declarations of the target, and all 238 distinct edges on the recorded shortest paths. The traversal of direct references produced 121,393 declarations. Adding complete inductive and quotient groups gave 122,305 declarations. The 912 additions were all recursors. Starting instead at the 129 named theorems, the complete groups gave exactly the same set of 100,778 names and declaration kinds as the named export.
-
-| Program and mode | Named export | Full export |
-| --- | ---: | ---: |
-| `leanchecker-paranoid --from-export` | Accepted | Accepted |
-| `nanoda_bin` | 100,778 | 122,305 |
-| `con-leche --verified` | 97,424 | 118,468 |
-| `con-ron --verified` | 97,424 | 118,468 |
-| `lean4lean --import` | 97,421 | 118,465 |
-
-These are the counts each program printed. The named export includes 1,740 constructors and 1,614 recursors, and the full one includes 1,995 constructors and 1,842 recursors. Subtracting those entries gives the two counts printed by the `--verified` programs. The counts printed by `lean4lean` are smaller by three. The local declaration replay and the export inventory use explicit names to check coverage.
-
-In a separate control, all five programs accepted an export of `Nat.add_comm`. Replacing its proof index with an expression of the wrong type produced a nonzero exit from every program. The default Lean kernel and the two programs in `--verified` mode reported a type mismatch. On that deliberately malformed proof, `nanoda_bin` hit an assertion and `lean4lean` emitted a panic. The latter two outcomes are counted only as nonzero exits. None of these diagnostics occurred on the project exports.
+For a new checkout use `python3 scripts/verify.py --fresh --compact`. [The verification instructions](README.md#verify) also cover the optional exports of named proofs and of all safe local declarations. The checks of the earlier snapshot are preserved in [its audit report](https://github.com/d3c9dent/newton-i-lean/blob/ce26dfed1d1a19464a0272985292a43aaef188f5/AUDIT.md#exported-proof-checks).
 
 ## Proof organization and adaptations
 
@@ -115,13 +93,13 @@ The formal proof uses the fixed parameters and terminal estimates at the places 
 
 ## Manuscript index
 
-The 74 rows link to 97 named declarations and follow the labelled results in the source version identified above. Each link goes to a Lean declaration. Multiple declarations may split cases of a result. Some are general statements, some are specializations to the scales used in the proof, and some present the estimates in a different form. The index does not assert that every named wrapper is an ancestor of Theorem A or that the prose and formal derivations are identical. [CheckStatement](audit/CheckStatement.lean) checks the axioms of every declaration linked in the table.
+The 74 rows link to 100 named declarations and follow the labelled results in the source version identified above. Each link goes to a Lean declaration. Multiple declarations may split cases of a result. Some are general statements, some are specializations to the scales used in the proof, and some present the estimates in a different form. The index does not assert that every named wrapper is an ancestor of Theorem A or that the prose and formal derivations are identical. [CheckStatement](audit/CheckStatement.lean) checks the axioms of every declaration linked in the table.
 
 ### Main statement
 
 | Label | Subject | Lean entry |
 | --- | --- | --- |
-| `thm:main` | Independent phases and the bundled initial density | [`independent_physical_phases`](NewtonI/Independent.lean#L81), [`theorem_A`](NewtonI/TheoremA.lean#L24) |
+| `thm:main` | Independent phases and fixed labels | [`theorem_A_revised`](NewtonI/RevisedPaths.lean#L76), [`independent_physical_phases`](NewtonI/Independent.lean#L81), [`theorem_A`](NewtonI/TheoremA.lean#L24) |
 
 ### §1. Field estimates and binary scale
 
@@ -238,7 +216,7 @@ The 74 rows link to 97 named declarations and follow the labelled results in the
 | --- | --- | --- |
 | `p:rates` | One high-probability set with the original labels | [`p_rates`](NewtonI/Rates/Paper.lean#L78) |
 | `p:limits` | Wasserstein and energy conclusions from label control | [`proposition_limits`](NewtonI/Energy/Proposition.lean#L65) |
-| `p:tv` | Time and path laws from label control | [`proposition_tv`](NewtonI/TV/Proposition.lean#L95) |
+| `p:tv` | One-time and path laws | [`p_tv_revised`](NewtonI/RevisedPaths.lean#L115), [`p_tv_of_label_rate`](NewtonI/RevisedPaths.lean#L94), [`proposition_tv`](NewtonI/TV/Proposition.lean#L95) |
 | `p:extreme` | Minimum separation, largest speed and joint tail | [`p_extreme`](NewtonI/Extreme/Paper.lean#L56) |
 
 ## Reading the independent statement

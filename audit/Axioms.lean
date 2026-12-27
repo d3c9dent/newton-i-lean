@@ -41,28 +41,43 @@ run_cmd do
   for n in modules.qsort Name.lt do logInfo m!"MODULE {n}"
   logInfo m!"AUDIT modules={modules.size} declarations={count} theorems={theorems} helpers={skipped}"
   logInfo m!"AXIOMS {axioms.toArray.qsort Name.lt}"
-  -- Check the target's own dependency graph before examining its proof.
-  let mut specNames : NameSet := {}
-  let mut pending := #[`NewtonI.Specification.TheoremA]
-  while !pending.isEmpty do
-    let n := pending.back!
-    pending := pending.pop
-    if specNames.contains n then continue
-    let some ci := declarations[n]? | continue
-    let some i := env.getModuleIdxFor? n | throwError "missing module for {n}"
-    unless env.allImportedModuleNames[i.toNat]! == `NewtonI.Specification do
-      throwError "The target depends on project code outside the specification: {n}"
-    specNames := specNames.insert n
-    for k in ci.getUsedConstantsAsSet do
-      if !specNames.contains k then pending := pending.push k
-  unless specNames.contains `NewtonI.Specification.vectorField &&
-      specNames.contains `NewtonI.Specification.wCost &&
-      specNames.contains `NewtonI.Specification.trajectories &&
-      specNames.contains `NewtonI.Specification.FiniteObservables do
-    throwError "Incomplete target"
-  logInfo m!"SPEC declarations={specNames.toArray.size} other_local_modules=0"
+  -- Only the two statement modules may contribute to the revised targets.
+  let common := [`NewtonI.Specification.vectorField, `NewtonI.Specification.FiniteObservables,
+    `NewtonI.Specification.timeTV, `NewtonI.Specification.observed,
+    `NewtonI.Specification.productLaw]
+  let revised := [`NewtonI.Specification.Review.FixedLimits, `NewtonI.Specification.paths]
+  let specs := [
+    ("SPEC", `NewtonI.Specification.TheoremA,
+      [`NewtonI.Specification.wCost, `NewtonI.Specification.trajectories]),
+    ("REVISED_SPEC", `NewtonI.Specification.Review.TheoremA_revised,
+      [`NewtonI.Specification.wCost, `NewtonI.Specification.Review.maxPeak,
+       `NewtonI.Specification.Review.FixedLabels] ++ revised),
+    ("TV_SPEC", `NewtonI.Specification.Review.PropositionTV,
+      [`NewtonI.Specification.Review.TVConclusion] ++ revised)]
+  for (label, root, needed) in specs do
+    let mut specNames : NameSet := {}
+    let mut pending := #[root]
+    while !pending.isEmpty do
+      let n := pending.back!
+      pending := pending.pop
+      if specNames.contains n then continue
+      let some ci := declarations[n]? | continue
+      let some i := env.getModuleIdxFor? n | throwError "missing module for {n}"
+      let m := env.allImportedModuleNames[i.toNat]!
+      unless m == `NewtonI.Specification || (label != "SPEC" && m == `NewtonI.RevisedStatement) do
+        throwError "Target {root} uses project code outside its statement modules at {n}"
+      specNames := specNames.insert n
+      for k in ci.getUsedConstantsAsSet do
+        if !specNames.contains k then pending := pending.push k
+    for n in common ++ needed do
+      unless specNames.contains n do throwError "Incomplete target {root}, missing {n}"
+    if label != "SPEC" then
+      for n in [`NewtonI.Specification.trajectories, `NewtonI.Specification.probabilityOfError] do
+        if specNames.contains n then throwError "Unexpected padded sequence in {root}"
+    logInfo m!"{label} declarations={specNames.toArray.size} other_local_modules=0"
   for (target, arity) in [(`NewtonI.theorem_A, 7), (`NewtonI.independent_physical_phases, 5),
-      (`NewtonI.Specification.verified, 0)] do
+      (`NewtonI.Specification.verified, 0), (`NewtonI.Specification.Review.theorem_A_revised, 0),
+      (`NewtonI.Specification.Review.p_tv_revised, 0)] do
     let some (.thmInfo th) := declarations[target]? | throwError "expected theorem {target}"
     unless th.type.getForallArity == arity do
       throwError "{target} has unexpected arity {th.type.getForallArity}"
@@ -81,6 +96,23 @@ run_cmd do
       for k in ci.getUsedConstantsAsSet do
         if !visited.contains k then queue := queue.push k
     logInfo m!"TRACE {target} declarations={visited.toArray.size} modules={ownerMods.toArray.size} skipped=0"
+    if target == `NewtonI.Specification.Review.p_tv_revised then
+      unless th.type.isConstOf `NewtonI.Specification.Review.PropositionTV do
+        throwError "Unexpected statement of the total variation proposition"
+      for n in [`NewtonI.Rates.label_rate, `NewtonI.VP.Picard.Initial.proposition_tv,
+          `NewtonI.Specification.Review.p_tv_of_label_rate, `NewtonI.Specification.Review.recover,
+          `NewtonI.Statement.fixed, `NewtonI.Specification.fixed_paths,
+          `NewtonI.Statement.timeTV_eq, `NewtonI.Specification.time_eq] do
+        unless visited.contains n do throwError "Missing total variation dependency {n}"
+      if visited.contains `NewtonI.theorem_A then throwError "Unexpected use of Theorem A"
+      continue
+    if target == `NewtonI.Specification.Review.theorem_A_revised then
+      unless th.type.isConstOf `NewtonI.Specification.Review.TheoremA_revised do
+        throwError "Unexpected statement of the revised theorem"
+      for n in [`NewtonI.Specification.verified, `NewtonI.Specification.Review.statement_iff,
+          `NewtonI.Specification.Review.fixedLabels_iff, `NewtonI.Specification.Review.counts,
+          `NewtonI.Specification.Review.from_counts, `NewtonI.Specification.Review.maxPeak_eq] do
+        unless visited.contains n do throwError "Missing revised theorem dependency {n}"
     let required := [
       `NewtonI.theorem_A,
       `NewtonI.Conclusion.both,
