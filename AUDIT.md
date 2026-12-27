@@ -81,6 +81,25 @@ In a separate local test, 27 positive and negative cases checked the validator. 
 
 For a new checkout use `python3 scripts/verify.py --fresh --compact`. [The verification instructions](README.md#verify) also cover the optional exports of named proofs and of all safe local declarations. The checks of the earlier snapshot are preserved in [its audit report](https://github.com/d3c9dent/newton-i-lean/blob/ce26dfed1d1a19464a0272985292a43aaef188f5/AUDIT.md#exported-proof-checks).
 
+## Independent rebuild and proof export
+
+A new directory containing the [revised proof sources](https://github.com/d3c9dent/newton-i-lean/commit/5d5a99bb4d1bb8b1d2b5742185924e43eaf33107) started with **zero local build artifacts**. Only the nine locked external dependencies were cached. The command `python3 scripts/verify.py --skip-cache --compact` took 5,374.4 seconds, including verification. The build log contains a successful compilation for every one of the 3,300 local modules. The source list, the compiled modules and the set of local modules imported by Lean agree. The four logs in the table above and the dependency record were byte-identical to those from the incremental check. The build reported 1,628 warnings in existing modules. Neither revised module produced a warning.
+
+The command `python3 scripts/export_check.py --all-local` then exported the safe declarations from a new kernel replay. All five programs accepted the same export. The programs were `leanchecker-paranoid`, `nanoda_bin`, `con-leche --verified`, `con-ron --verified` and `lean4lean --import`. The 47 generated execution helpers were checked separately in Lean as described above.
+
+| Check | Result |
+| --- | ---: |
+| Local roots including the additional proof | 48,649 |
+| Local theorem proof terms including the additional proof | 36,053 |
+| Named theorems present with proofs | 140 of 140 |
+| Theorem records including dependencies | 92,695 |
+| Declarations including constructors and recursors | 122,339 |
+| Export size in bytes | 1,602,443,281 |
+
+The programs report different counts. `nanoda_bin` reports 122,339. Removing the 1,995 constructor and 1,842 recursor records gives 118,502, the number printed by both `con-leche` and `con-ron`. Subtracting the three axiom records gives 118,499, the number printed by `lean4lean`. The default Lean kernel reports acceptance without a count.
+
+The SHA-256 of the exported proof data was `ae75671a8acd23190a4e8c7e04de4b128718c25a15d8516c86dc2c75d0be40c5`. A separate local check read 28,529,634 expression records directly from this export. It recovered the five proof graph sizes, the three statement graph sizes and the same three axioms. It also checked all 262 distinct edges in the reported dependency paths, verifying a shortest path for every reachable named result from each revised proof.
+
 ## Proof organization and adaptations
 
 The formal proof uses the fixed parameters and terminal estimates at the places where they are consumed. The statements of the intermediate deterministic comparisons naturally include prefix hypotheses. The final statements discharge the associated probability estimates under the original initial law.
