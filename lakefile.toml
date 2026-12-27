@@ -1,0 +1,25 @@
+name = "NewtonI"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["NewtonI"]
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "9f5e3ee2890d150b4b0cd169c90365256c03287b"
+
+[[lean_lib]]
+name = "ColdMeanField"
+
+[[lean_lib]]
+name = "CoulombR3"
+
+[[lean_lib]]
+name = "NewtonI"

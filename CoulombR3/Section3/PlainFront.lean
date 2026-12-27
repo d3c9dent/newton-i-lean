@@ -1,0 +1,82 @@
+import CoulombR3.Section3.PlainConstants
+open Set Filter MeasureTheory Function
+open scoped Classical Topology NNReal ENNReal ContDiff
+namespace CoulombR3.Section3.FirstEquality
+open Section1 Section2 SimpleGraph Section2.Sync
+set_option linter.unusedSectionVars false
+noncomputable section
+set_option maxHeartbeats 1400000
+set_option synthInstance.maxHeartbeats 80000
+variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] {G D : SimpleGraph V} {m k n : ℕ} {N M ζ x : ℝ} {w : Sym2 V → ℝ}
+
+
+
+open Section2.Particles Diagonal Orbit Coordinates PinMoment Coordinates.Range Reduction.Blocks
+open Coordinates.Replay
+variable {P : GroupSystem n} {H : Full n} {B : ExtendedBackground} {A b₀ : ℝ}
+  {i j : ℕ} {hn : 3 ≤ n} {hc : P.cls = fun _ => 0} {r : Coordinates.Range}
+  {q : Branch H} {m₀ : Mode H} {J : H.coe.Subgraph}
+attribute [local irreducible] Pins.Powers.wide Pins.Powers.levels Pins.Powers.fine
+
+open Repeat Reduction
+variable {ε D₀ Z : ℝ} {ξ : J.verts} {cut : Option (Sym2 J.verts)}
+
+open TreeVolume
+variable {U : Pins.Calibration} {d bM : ℝ} {b : ℕ} {x₀ : H.verts}
+  {o : Orientation q} {v : TreeVolume.Times q} {τ : State n → ℝ}
+  {μ : Sym2 (Fin n) → Measure ℝ} [∀ e, IsFiniteMeasure (μ e)]
+
+open Restoration
+variable {F₀ : Set (Sym2 (Fin n))} {S₀ : Set (Sym2 H.verts)}
+  {use : Set (Ed q)} {u : TreeVolume.Times q → H.verts → ℝ}
+  {R : Set (State n × TreeVolume.Times q)} {f : State n × TreeVolume.Times q → ℝ≥0∞}
+  {t₀ : H.verts → ℝ} {s : ℝ}
+
+variable {ask : GroupSystem n → TreeVolume.Times q → Prop} {K : ℝ≥0∞}
+    {E₀ : Set (Config (Ed q))} {M₀ r₀ : ℕ}
+
+variable {anchor : (Ed q → RoughPin) → ℝ} {j₀ : ℕ}
+
+variable {E : Set (State n × Pins.Times n)} {y : State n} {p : 3 ≤ (n:ℝ)}
+    {L : ℝ} {g : ℕ} {t : Pins.Times n}
+
+variable {a : Ticket r g H}
+
+open Counting
+variable {C Y Z₁ z c W : ℝ} {l : ℕ}
+attribute [local irreducible] choices Ticket.overhead sizeConst
+
+variable {D₁ : ℝ≥0∞}
+attribute [local irreducible] Coordinates.Range.g
+
+def front (r : Coordinates.Range) (g : ℕ) := 1+r.ζ*g+extra r g
+def advance (r : Coordinates.Range) := r.g+3
+
+lemma spend_one (p : 0 < (n:ℝ)) (j l : ℕ) (e : j+1 = l) :
+    ENNReal.ofReal (n:ℝ)⁻¹ ^ j = ENNReal.ofReal (n:ℝ)⁻¹ ^ l * power n 1 := by
+  rw [← e,pow_succ,mul_assoc,power,Real.rpow_one,
+    ← ENNReal.ofReal_mul (by positivity),inv_mul_cancel₀ p.ne',ENNReal.ofReal_one,mul_one]
+
+lemma advance_cost (h : Constants D₁ r B Z A k b K) (a : Ticket r g H)
+    (p : 3 ≤ (n:ℝ)) (e : bridgeCost r B A n (Restoration.top r) ≤ power n (13*Restoration.top r)) :
+    ENNReal.ofReal (coefficient r H g) * factor r B Z A k b a.q .plain ≤
+      (D₁^advance r * ENNReal.ofReal (n:ℝ)⁻¹)^Fintype.card H.verts * power n (front r g) := by
+  let l := Fintype.card H.verts
+  have pn : 0 < (n:ℝ) := by linarith
+  have t : (40:ℝ≥0∞)^H.edgeSet.ncard ≤ D₁^((r.g+1)*l) := h.up h.mult a.sparsity
+  have t' : TreeVolume.cap B ^ l * Price r B Z k b ≤ D₁^l * D₁^l :=
+    mul_le_mul' (pow_le_pow_left' h.init _) (h.chart.trans (le_self_pow₀ h.one a.order_pos.ne'))
+  rw [coefficient,ENNReal.ofReal_mul (by positivity),ENNReal.ofReal_pow (by norm_num),
+    ENNReal.ofReal_ofNat,factor,expense]
+  have l₀ := (size_tree a.tree).1
+  rw [←Set.fintypeCard_eq_ncard] at l₀
+  refine (mul_le_mul' (mul_le_mul' t le_rfl)
+    (mul_le_mul' t' (mul_le_mul' le_rfl (bridge_le a (by linarith) e)))).trans ?_
+  rw [spend_one pn _ _ l₀,front,power_plus pn,power_plus pn,
+    mul_pow,←pow_mul,advance,show r.g+3 = r.g+1+1+1 by omega]
+  unfold power l
+  simp only [add_mul,one_mul,pow_add]
+  exact le_of_eq (by ring)
+
+end
+end CoulombR3.Section3.FirstEquality

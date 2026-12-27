@@ -1,0 +1,85 @@
+import CoulombR3.Section3.ChordBorel
+open Set Filter MeasureTheory Function
+open scoped Classical Topology NNReal ENNReal ContDiff Interval
+namespace CoulombR3.Section3.OneChord
+open Section1 Section2 SimpleGraph Section2.Sync FirstEquality Specification VelocityTest Spread Anchor
+set_option linter.unusedSectionVars false
+noncomputable section
+set_option maxHeartbeats 420000
+set_option synthInstance.maxHeartbeats 80000
+variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] {G D : SimpleGraph V} {m k n : ℕ} {N M ζ x : ℝ} {w : Sym2 V → ℝ}
+
+open Section2.Particles Diagonal Orbit Coordinates PinMoment Coordinates.Range Reduction.Blocks
+open Coordinates.Replay Repeat Reduction TreeVolume Restoration TreeVolume.Kick
+variable {P : GroupSystem n} {H : Full n} {B : ExtendedBackground}
+  {A b₀ bM d Z D₀ ε η θ C : ℝ} {r : Coordinates.Range} {U : Pins.Calibration}
+  {i j b l M₀ : ℕ} {hn : 3 ≤ n} {hc : P.cls = fun _ => 0} {K : ℝ≥0∞}
+  {q : Branch H} {J : H.coe.Subgraph} {a : Route r H} {p₁ : Seat a}
+  {tree : G.IsTree} {o : V} {ν : V → Measure RoughPin}
+  {L : RoughSpatialField} {data : RoughFieldData B.Tbar B.T}
+  {R M' W s t S : ℝ} {z z' : PhasePoint}
+attribute [local irreducible] Pins.Powers.wide Pins.Powers.levels Pins.Powers.fine Coordinates.Range.g
+
+variable {u₀ v₀ : a.J.verts} {t₀ : Pins.Times n} {z₂ : Phases (Ed a.q) × PhasePoint}
+  {time₀ : TreeVolume.Times a.q} {Y : Full n} {G₀ : ℝ}
+
+
+variable {a₀ ρ ρ₀ t₁ t₂ c₀ : ℝ}
+
+variable {T a₁ F₁ d₁ d₂ p₁' m₁ τ₁ δ u₁ α₁ : ℝ}
+  {i₀ i₁ : Fin n} {x y u v w : V} {j₁ j₂ : I} {p p' : I → RoughPin}
+  {X : ℝ → Pair} {z₁ z₂' : R3} {mode : Bool}
+  {ν₁ : I → Measure RoughPin} {ξ : I}
+
+namespace Pivot
+variable (h : Frame D I)
+
+variable {j : RoughPin} {π : PinsLeft h.slot} {o : Input h.slot}
+
+def Select (v x y : V) := CanUse h v y ∧ h.free x ∧ (x = v ∨ h.pred x = v)
+
+def allowance (δ : ℝ) (v x : V) := if x = v then (2:ℝ) else δ^2
+def Open (B : ExtendedBackground) (δ : ℝ) (p : I → RoughPin) (v x : V) :=
+  tick h p v ∈ Kick.span B ∧ tick h p x ∈ Kick.span B ∧
+    (x = v ∨ δ < |tick h p x - tick h p v|)
+
+def watch (r : Coordinates.Range) (B : ExtendedBackground) (U : Pins.Calibration)
+    (L : RoughSpatialField) (n : ℕ) (mode : Bool) (W δ d₁ d₂ : ℝ) (v x y : V) :
+    Set (Input h.slot) :=
+  {o | Select h v x y ∧ Open h B δ (h.bundle o) v x ∧
+    Limited B W (curve h r B U L n mode o x) ∧ Limited B W (curve h r B U L n mode o y) ∧
+    ∃ t ∈ Icc 0 B.T,
+      ‖(curve h r B U L n mode o x t).1 - (curve h r B U L n mode o y t).1‖ ≤ d₂ ∧
+      d₁ ≤ |t-tick h (h.bundle o) v| ∧ |t-tick h (h.bundle o) x| ≤ allowance δ v x}
+
+lemma tick_m (x : V) : Measurable (fun o => tick h (h.bundle o) x) :=
+  ((measurable_pi_apply _).comp h.bundle_m).fst
+
+lemma open_m (v x : V) : Known fun o => Open h B δ (h.bundle o) v x :=
+  Known.both ((tick_m h v) measurableSet_Icc)
+    (Known.both ((tick_m h x) measurableSet_Icc) ((Known.const _).either
+      (Known.lt measurable_const ((tick_m h x).sub (tick_m h v)).abs)))
+
+lemma watch_m (v x y : V) : MeasurableSet (watch h r B U L n mode W δ d₁ d₂ v x y) := by
+  have m₁ : RoughWitness fun (o : Input h.slot) t => d₁ ≤ |t-tick h (h.bundle o) v| :=
+    RoughWitness.le (fun _ => measurable_const) (fun _ => continuous_const)
+      (fun t => (measurable_const.sub (tick_m h v)).abs)
+      (fun _ => (continuous_id.sub continuous_const).abs)
+  have m₂ : RoughWitness fun (o : Input h.slot) t => |t-tick h (h.bundle o) x| ≤ allowance δ v x :=
+    RoughWitness.le (fun t => (measurable_const.sub (tick_m h x)).abs)
+      (fun _ => (continuous_id.sub continuous_const).abs)
+      (fun _ => measurable_const) (fun _ => continuous_const)
+  let gap := fun (o : Input h.slot) t =>
+    ‖(curve h r B U L n mode o x t).1 - (curve h r B U L n mode o y t).1‖
+  have hq := (m₁.conj m₂).hit (η:=d₂) (gap:=gap) MeasurableSet.univ B.hT.le
+    (fun t _ => ((curve_m h x t).fst.sub (curve_m h y t).fst).norm)
+    (fun o => (((curve_c h x o).mono (fun _ m => wide m)).fst.sub
+      ((curve_c h y o).mono (fun _ m => wide m)).fst).norm)
+  simp only [mem_univ,true_and] at hq
+  unfold watch
+  exact Known.both (Known.const _) ((open_m h v x).both
+    ((limited_m h x).both ((limited_m h y).both hq)))
+end Pivot
+
+end
+end CoulombR3.Section3.OneChord
