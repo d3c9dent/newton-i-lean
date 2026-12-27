@@ -62,9 +62,18 @@ The isolated build started with the locked external package caches and **zero lo
 
 The verification code checks the input manifest, graph reachability, locked dependency revisions, the build artifact set, named theorems, axiom dependencies, key paths and the replay counts. In local control runs it detected a changed source, an unimported source even with an updated digest, an unauthorized import in the standalone statement, missing references, an unexpected axiom and incomplete replay reports. See the [build and verification instructions](README.md#verify).
 
-The build used pinned external caches. A network download from an empty cache was outside this verification. After the two-stage build, two verification files, `audit/Replay.lean` and `scripts/export_check.py`, gained the optional full export. The earlier manifest had SHA-256 `0a4ac806462607f12a44d167b5b37c193bd8595d8105a8cb170601544c8eece1`. The library sources, build configuration and main verification driver remained unchanged. With the release manifest, the verification ran again on the built project, checking all 3,307 inputs. The four logs were identical, and the named export reproduced the same SHA-256. Both export modes were tested with the published scripts.
+**The additional single build passed on 27 December 2026.** A second isolated directory started with the complete snapshot of all 3,298 library modules and zero local build artifacts. The command `python3 scripts/verify.py --skip-cache --compact` produced a build log entry and a compiled module for every local source. The log recorded 24,977 Lake jobs. The complete verification took 9,558.9 seconds. There were 1,628 warning lines. The same four verification logs matched both the two-stage build and the original project. These runs used the pinned external caches. They did not test a network download from an empty cache.
 
-At initial publication, a further rebuild of the same 3,298 library modules from a single snapshot was running in a second isolated directory, starting with zero project artifacts. The results reported here cover the completed two-stage build, the release verification and the proof exports. They do not count the additional run as completed.
+After this run started, two verification files, `audit/Replay.lean` and `scripts/export_check.py`, gained the optional full export. The earlier manifest had SHA-256 `0a4ac806462607f12a44d167b5b37c193bd8595d8105a8cb170601544c8eece1`. The library sources, build configuration and main verification driver remained unchanged. Both export modes were tested with the published scripts. The named export reproduced the same SHA-256.
+
+After the single build passed, the verification scripts from [the initial release](https://github.com/d3c9dent/newton-i-lean/commit/5b2f41253bbfe5faf81428b4197f9e18e907928e) were run on the fresh artifacts using `python3 scripts/verify.py --skip-cache`. This took 195.1 seconds and checked all 3,307 input hashes. No library module was rebuilt. The results again matched the original project, the two-stage build and the single build. The following hashes identify the common logs in these runs.
+
+| Log | SHA-256 |
+| --- | --- |
+| `axioms.log` | `0809c1c48790f65c39f1d4bc4471d887f6492b1eed68c8791aecb1bfadd2d5dc` |
+| `paths.log` | `9448ee32e6b2e715e8aadcb631e832981d5111592a1b272527e2b56b725f4aa3` |
+| `replay.log` | `de5738ddf072078ef40e893c08ab6e7912519ffc939097dc0fc09a59e10bbdfe` |
+| `statement.log` | `137730bcb7ef5b593aaddf37535ce5c35102f0d437946fb702fedd5d15248713` |
 
 ## Exported proof checks
 
