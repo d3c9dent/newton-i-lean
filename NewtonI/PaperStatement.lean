@@ -1,7 +1,7 @@
 import NewtonI.Specification
 
 /-!
-# Fixed labels in the revised Theorem A and the proposition on total variation
+# Fixed labels in Theorem A and the proposition on total variation
 
 These statements use only the original definitions over Mathlib. The particle
 counts in both limits belong to the ordered set of natural numbers at least k.
@@ -10,7 +10,7 @@ There is no convention for the value of either sequence at smaller counts.
 open MeasureTheory Filter Set
 open scoped Classical ENNReal ContDiff Topology BoundedContinuousFunction
 
-namespace NewtonI.Specification.Review
+namespace NewtonI.Specification.Paper
 open NewtonI.Specification
 noncomputable section
 set_option autoImplicit false
@@ -48,7 +48,7 @@ def maxPeak (n : ℕ) (T z : ℝ) :=
 
 /-- One threshold works simultaneously for the event, all label counts and
 every tail level. The limiting solution is chosen before T. -/
-def TheoremA_revised : Prop :=
+def TheoremA : Prop :=
   PhysicalFlow ∧
   ∀ g : Phase → ℝ, HasCompactSupport g → ContDiff ℝ ∞ g →
     (∀ᵐ z ∂volume, 0 ≤ g z) → (∫ z, g z) = 1 →
@@ -82,7 +82,7 @@ def TVConclusion (g : Phase → ℝ) (f : ℝ → Phase → ℝ) {T : ℝ}
   ∀ n k : ℕ, 2 ≤ n → 1 ≤ k → ∀ hk : k ≤ n,
     tv (observed g T hk (paths T)) (productLaw ((density g).map χ) k) = 1
 
-/-- The revised proposition on one-time and path laws for the initial product
+/-- The proposition on one-time and path laws for the initial product
 measure. The rate is proved from the density hypotheses. -/
 def PropositionTV : Prop :=
   ∀ g : Phase → ℝ, HasCompactSupport g → ContDiff ℝ ∞ g →
@@ -95,4 +95,4 @@ def PropositionTV : Prop :=
     ∃ d C : ℝ, 0 < d ∧ 0 < C ∧ TVConclusion g f χ ε C d
 
 end
-end NewtonI.Specification.Review
+end NewtonI.Specification.Paper

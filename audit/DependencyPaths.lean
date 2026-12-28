@@ -2,7 +2,7 @@ import NewtonI
 import Lean.Util.FoldConsts
 
 /-!
-Compute a shortest path of direct local references from each revised proof
+Compute a shortest path of direct local references from each paper proof
 to each reachable named checkpoint. A reference can occur in a type or
 a body. A checkpoint reported as OTHER is checked separately. Each path
 is verified against the constants in the imported Lean environment.
@@ -17,17 +17,17 @@ set_option maxHeartbeats 0 in
 run_cmd do
   let env ← getEnv
   let probes := [
-    `NewtonI.Specification.Review.counts,
-    `NewtonI.Specification.Review.recover,
-    `NewtonI.Specification.Review.from_counts,
-    `NewtonI.Specification.Review.fixedLabels_iff,
-    `NewtonI.Specification.Review.all_labels_iff,
-    `NewtonI.Specification.Review.maxPeak_eq,
-    `NewtonI.Specification.Review.statement_iff,
-    `NewtonI.Specification.Review.theorem_A_revised,
-    `NewtonI.Specification.Review.fixed_label_statement,
-    `NewtonI.Specification.Review.p_tv_of_label_rate,
-    `NewtonI.Specification.Review.p_tv_revised,
+    `NewtonI.Specification.Paper.counts,
+    `NewtonI.Specification.Paper.recover,
+    `NewtonI.Specification.Paper.from_counts,
+    `NewtonI.Specification.Paper.fixedLabels_iff,
+    `NewtonI.Specification.Paper.all_labels_iff,
+    `NewtonI.Specification.Paper.maxPeak_eq,
+    `NewtonI.Specification.Paper.statement_iff,
+    `NewtonI.Specification.Paper.theorem_A,
+    `NewtonI.Specification.Paper.fixed_label_statement,
+    `NewtonI.Specification.Paper.p_tv_of_label_rate,
+    `NewtonI.Specification.Paper.p_tv,
     `NewtonI.Statement.finite_observables,
     `NewtonI.theorem_A,
     `NewtonI.independent_physical_phases,
@@ -157,8 +157,8 @@ run_cmd do
     `NewtonI.Physical.SyncPin.read_time,
     `NewtonI.Physical.SyncPin.read_traverse,
     `NewtonI.Physical.PinLedger.l_goodtimes_list]
-  for root in [`NewtonI.Specification.Review.theorem_A_revised,
-      `NewtonI.Specification.Review.p_tv_revised] do
+  for root in [`NewtonI.Specification.Paper.theorem_A,
+      `NewtonI.Specification.Paper.p_tv] do
     let mut visited : NameSet := {}
     let mut prev : Std.HashMap Name Name := {}
     let mut queue := #[root]

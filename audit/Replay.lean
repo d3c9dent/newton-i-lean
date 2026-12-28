@@ -169,8 +169,8 @@ def main (args : List String) : IO Unit := do
         if ci matches .thmInfo _ then theorems := theorems + 1
         localDecls := localDecls.insert n ci
   let targets := [`NewtonI.theorem_A, `NewtonI.independent_physical_phases,
-    `NewtonI.Specification.verified, `NewtonI.Specification.Review.theorem_A_revised,
-    `NewtonI.Specification.Review.p_tv_revised]
+    `NewtonI.Specification.verified, `NewtonI.Specification.Paper.theorem_A,
+    `NewtonI.Specification.Paper.p_tv]
   for name in targets do
     unless localDecls.contains name do throw <| IO.userError s!"Missing theorem {name}"
   IO.println s!"Checking {localDecls.size} declarations over Mathlib"

@@ -18,8 +18,8 @@ BUILT = ROOT / ".lake/build"
 LIB = BUILT / "lib/lean"
 PACKAGES = ROOT / ".lake/packages"
 PROJECTS = ("NewtonI", "CoulombR3", "ColdMeanField")
-MAIN = "NewtonI.Specification.Review.theorem_A_revised"
-TV = "NewtonI.Specification.Review.p_tv_revised"
+MAIN = "NewtonI.Specification.Paper.theorem_A"
+TV = "NewtonI.Specification.Paper.p_tv"
 TARGETS = ("NewtonI.theorem_A", "NewtonI.independent_physical_phases",
            "NewtonI.Specification.verified", MAIN, TV)
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
@@ -77,9 +77,9 @@ def inputs():
         body = (ROOT / modules[name]).read_text(encoding="utf-8")
         if name == "NewtonI.Specification":
             check(re.findall(r"(?m)^import (.*)$", body) == ["Mathlib"], "Non-standalone target")
-        if name == "NewtonI.RevisedStatement":
+        if name == "NewtonI.PaperStatement":
             check(re.findall(r"(?m)^import (.*)$", body) == ["NewtonI.Specification"],
-                  "Unexpected import in revised statements")
+                  "Unexpected import in paper statements")
         for dep in re.findall(r"(?m)^[ \t]*(?:(?:public|private|meta) )*import +([\w.]+)", body):
             if dep.split(".")[0] != "Mathlib":
                 check(dep.split(".")[0] in PROJECTS, "Unexpected import " + dep)
@@ -183,10 +183,10 @@ def validate(modules, main, audit, replay, paths):
     check({s.strip() for s in ax[1].split(",")} == ALLOWED, "Unexpected library axioms")
     spec = re.search(r"(?m)^SPEC declarations=(\d+) other_local_modules=0$", audit)
     check(spec and int(spec[1]) > 0, "Missing Mathlib-only specification audit")
-    revised_spec = re.search(r"(?m)^REVISED_SPEC declarations=(\d+) other_local_modules=0$", audit)
+    paper_spec = re.search(r"(?m)^PAPER_SPEC declarations=(\d+) other_local_modules=0$", audit)
     tv_spec = re.search(r"(?m)^TV_SPEC declarations=(\d+) other_local_modules=0$", audit)
-    check(revised_spec and tv_spec and min(int(revised_spec[1]), int(tv_spec[1])) > 0,
-          "Missing revised specification audit")
+    check(paper_spec and tv_spec and min(int(paper_spec[1]), int(tv_spec[1])) > 0,
+          "Missing paper specification audit")
     traces = {n: {"declarations": int(d), "modules": int(m)} for n, d, m in re.findall(
         r"(?m)^TRACE ([\w.]+) declarations=(\d+) modules=(\d+) skipped=0$", audit)}
     check(set(traces) == set(TARGETS), "Proof dependency traversal failed")
@@ -214,13 +214,13 @@ def validate(modules, main, audit, replay, paths):
                 used.add(target)
         reached[root] = used
     check(required <= reached[MAIN] and set(TARGETS) - {TV} <= reached[MAIN]
-          and {"NewtonI.Specification.Review.statement_iff",
-               "NewtonI.Specification.Review.fixedLabels_iff",
-               "NewtonI.Specification.Review.maxPeak_eq"} <= reached[MAIN],
+          and {"NewtonI.Specification.Paper.statement_iff",
+               "NewtonI.Specification.Paper.fixedLabels_iff",
+               "NewtonI.Specification.Paper.maxPeak_eq"} <= reached[MAIN],
           "Required Theorem A branch disconnected")
     check({TV, "NewtonI.Rates.label_rate", "NewtonI.VP.Picard.Initial.proposition_tv",
-           "NewtonI.Specification.Review.p_tv_of_label_rate",
-           "NewtonI.Specification.Review.recover"} <= reached[TV]
+           "NewtonI.Specification.Paper.p_tv_of_label_rate",
+           "NewtonI.Specification.Paper.recover"} <= reached[TV]
           and "NewtonI.theorem_A" not in reached[TV], "Missing direct proof of total variation")
     used = reached[MAIN] | reached[TV]
     r = re.search(r"(?m)^REPLAY declarations=(\d+) theorems=(\d+) helpers=(\d+)$", replay)
@@ -250,7 +250,7 @@ def validate(modules, main, audit, replay, paths):
             "spec_declarations": int(spec[1]), "safe_replay": int(r[1]), "local_replay": int(full[1]),
             "execution_helpers": int(r[3]), "partial": int(full[2]), "unsafe": int(full[3]),
             "skipped_theorems": 0, "skipped_declarations": 0,
-            "revised_spec_declarations": int(revised_spec[1]), "tv_spec_declarations": int(tv_spec[1]),
+            "paper_spec_declarations": int(paper_spec[1]), "tv_spec_declarations": int(tv_spec[1]),
             "named_in_graph": len(reached[MAIN]), "named_in_tv_graph": len(reached[TV]),
             "named_in_either_graph": len(used), "named_separate": len(expected - used),
             "named_axiom_checks": len(expected), "required_checkpoints": len(required),

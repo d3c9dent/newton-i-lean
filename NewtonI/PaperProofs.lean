@@ -1,4 +1,4 @@
-import NewtonI.RevisedStatement
+import NewtonI.PaperStatement
 import NewtonI.SpecificationProof
 
 /-!
@@ -11,7 +11,7 @@ is also proved directly from the labelled error rate, retaining its exponent.
 open MeasureTheory Filter Set
 open scoped Classical ENNReal ContDiff Topology BoundedContinuousFunction
 
-namespace NewtonI.Specification.Review
+namespace NewtonI.Specification.Paper
 open NewtonI.Specification
 noncomputable section
 set_option autoImplicit false
@@ -69,11 +69,11 @@ lemma maxPeak_eq (n : ℕ) (T z : ℝ) : maxPeak n T z = peakEvent n T z := by
   simp only [maxPeak,peakEvent,mem_ofPred_eq,lt_max_iff]
 
 /-- The event, the thresholds and the witnesses are preserved in both directions. -/
-theorem statement_iff : TheoremA_revised ↔ TheoremA := by
-  simp only [TheoremA_revised,TheoremA,maxPeak_eq,all_labels_iff]
+theorem statement_iff : NewtonI.Specification.Paper.TheoremA ↔ NewtonI.Specification.TheoremA := by
+  simp only [NewtonI.Specification.Paper.TheoremA,NewtonI.Specification.TheoremA,maxPeak_eq,all_labels_iff]
 
-/-- Theorem A with the revised quantifiers and maximum in the tail event. -/
-theorem theorem_A_revised : TheoremA_revised :=
+/-- Theorem A with the fixed-label quantifiers and maximum in the tail event. -/
+theorem theorem_A : NewtonI.Specification.Paper.TheoremA :=
   statement_iff.mpr verified
 
 /-- The path part alone, independent of the tolerance used in the rate estimates. -/
@@ -82,7 +82,7 @@ theorem fixed_label_statement (g : Phase → ℝ) (hc : HasCompactSupport g)
     0 < window g ∧ ∃ f : ℝ → Phase → ℝ, ∀ T : ℝ, 0 < T → T ≤ window g →
       ∃ Φ χ, Vlasov g T f Φ χ ∧ FiniteObservables g T f ∧
         ∀ k : ℕ, 1 ≤ k → FixedLabels g χ k := by
-  obtain ⟨hw,f,p⟩ := theorem_A_revised.2 g hc hs hn hm
+  obtain ⟨hw,f,p⟩ := theorem_A.2 g hc hs hn hm
   refine ⟨hw,f,?_⟩
   intro T hT hmax
   obtain ⟨Φ,χ,hv,fin,q⟩ := p T hT hmax
@@ -110,9 +110,9 @@ theorem p_tv_of_label_rate (I : VP.Picard.Initial) {T ε C d : ℝ}
     (add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
       (mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.sqrt_nonneg _)))
 
-/-- The revised proposition on total variation. The labelled error estimate
+/-- The proposition on total variation. The labelled error estimate
 is derived for the given independent sample, with no extra hypothesis. -/
-theorem p_tv_revised : PropositionTV := by
+theorem p_tv : PropositionTV := by
   intro g hc hs hn hm
   have nn := Statement.pointwise hs hn
   let I : VP.Picard.Initial := ⟨g,hc,hs,nn,Statement.probability nn hm⟩
@@ -129,4 +129,4 @@ theorem p_tv_revised : PropositionTV := by
     p_tv_of_label_rate I ht hT hε hu hd hr⟩
 
 end
-end NewtonI.Specification.Review
+end NewtonI.Specification.Paper

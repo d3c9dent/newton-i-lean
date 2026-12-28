@@ -2,16 +2,16 @@
 
 A formal proof of **The short-time Newtonian mean-field limit with independent initial data**. The physical particles follow the attractive inverse-square law with no cutoff. Their initial phases have the product law of a single smooth, compactly supported probability density on six-dimensional phase space.
 
-## Revised results
+## Theorem A and total variation
 
-[RevisedStatement.lean](NewtonI/RevisedStatement.lean) imports only [Specification.lean](NewtonI/Specification.lean), which in turn imports only Mathlib. The definitions of the equations, lifetime, observed laws and sampling measure can be inspected independently of the proofs. The two new entry points in `NewtonI.Specification.Review` are available through `import NewtonI`.
+[PaperStatement.lean](NewtonI/PaperStatement.lean) imports only [Specification.lean](NewtonI/Specification.lean), which in turn imports only Mathlib. The definitions of the equations, lifetime, observed laws and sampling measure can be inspected independently of the proofs. The two entry points in `NewtonI.Specification.Paper` are available through `import NewtonI`.
 
 | Result | Statement | Proof |
 | --- | --- | --- |
-| Theorem A | [`TheoremA_revised`](NewtonI/RevisedStatement.lean#L51) | [`theorem_A_revised`](NewtonI/RevisedPaths.lean#L76) |
-| One-time and path laws | [`PropositionTV`](NewtonI/RevisedStatement.lean#L87) | [`p_tv_revised`](NewtonI/RevisedPaths.lean#L115) |
+| Theorem A | [`TheoremA`](NewtonI/PaperStatement.lean#L51) | [`theorem_A`](NewtonI/PaperProofs.lean#L76) |
+| One-time and path laws | [`PropositionTV`](NewtonI/PaperStatement.lean#L87) | [`p_tv`](NewtonI/PaperProofs.lean#L115) |
 
-[`statement_iff`](NewtonI/RevisedPaths.lean#L72) proves equivalence with the [original Theorem A](NewtonI/Specification.lean#L196), whose proof is [`NewtonI.Specification.verified`](NewtonI/SpecificationProof.lean#L164). The proof of the total variation proposition starts from the [labelled error estimate](NewtonI/Rates/Labels.lean#L34). It derives the rate under the independent initial law and [keeps its exponent](NewtonI/RevisedPaths.lean#L94).
+[`statement_iff`](NewtonI/PaperProofs.lean#L72) identifies Theorem A with the [formulation using sequences indexed by all natural numbers](NewtonI/Specification.lean#L196), whose proof is [`NewtonI.Specification.verified`](NewtonI/SpecificationProof.lean#L164). The proof of the total variation proposition starts from the [labelled error estimate](NewtonI/Rates/Labels.lean#L34). It derives the rate under the independent initial law and [keeps its exponent](NewtonI/PaperProofs.lean#L94).
 
 The main entry point with explicit hypotheses is [`NewtonI.independent_physical_phases`](NewtonI/Independent.lean#L81). Its five arguments are the density and proofs of compact support, smoothness, nonnegativity almost everywhere and unit mass. The bundled formulation is [`NewtonI.theorem_A`](NewtonI/TheoremA.lean#L24). The abstract graph results [Theorems B and C](NewtonI/Graphs.lean) are available separately.
 
@@ -34,8 +34,8 @@ The proof constructs a smooth Vlasov–Poisson solution on an explicit positive 
 | Simultaneous event and uniform label errors | [Label error](NewtonI/Specification.lean#L142), [event](NewtonI/Specification.lean#L146) | [Event](NewtonI/Statement/Event.lean) |
 | Empirical measure and quadratic Wasserstein distance | [Empirical measure](NewtonI/Specification.lean#L127), [cost over all couplings](NewtonI/Specification.lean#L131) | [Transport](NewtonI/Statement/Transport.lean) |
 | Kinetic energy and positive potential magnitude | [Particles](NewtonI/Specification.lean#L87), [continuum](NewtonI/Specification.lean#L96) | [Energy](NewtonI/Statement/Energy.lean) |
-| Laws with a cemetery state, convergence and total variation | [Time marginals](NewtonI/Specification.lean#L166), [limits for fixed labels](NewtonI/RevisedStatement.lean#L24), [path laws](NewtonI/RevisedStatement.lean#L38) | [Laws](NewtonI/Statement/Laws.lean) |
-| Failure and the extreme event | [Failure](NewtonI/Specification.lean#L156), [surviving extreme event](NewtonI/RevisedStatement.lean#L45), [tail inequality](NewtonI/RevisedStatement.lean#L68) | [Extreme](NewtonI/Extreme/Paper.lean) |
+| Laws with a cemetery state, convergence and total variation | [Time marginals](NewtonI/Specification.lean#L166), [limits for fixed labels](NewtonI/PaperStatement.lean#L24), [path laws](NewtonI/PaperStatement.lean#L38) | [Laws](NewtonI/Statement/Laws.lean) |
+| Failure and the extreme event | [Failure](NewtonI/Specification.lean#L156), [surviving extreme event](NewtonI/PaperStatement.lean#L45), [tail inequality](NewtonI/PaperStatement.lean#L68) | [Extreme](NewtonI/Extreme/Paper.lean) |
 
 The [triaxial example](NewtonI/Warm.lean) uses the full time window. The [normalization, moments and symmetry arguments](NewtonI/Warm/) are proved separately.
 
@@ -52,21 +52,21 @@ lake env lean audit/CheckStatement.lean
 lake env lean audit/DependencyPaths.lean
 ```
 
-To inspect both revised statements and the original theorem, put the following in a Lean file.
+To inspect the statements and equivalent formulations, put the following in a Lean file.
 
 ```lean
-import NewtonI.RevisedPaths
+import NewtonI.PaperProofs
 
-open NewtonI.Specification.Review
+open NewtonI.Specification.Paper
 
-#print TheoremA_revised
+#print TheoremA
 #print PropositionTV
 #print TVConclusion
 #print FixedLabels
 #print FixedLimits
 #check statement_iff
-#print axioms theorem_A_revised
-#print axioms p_tv_revised
+#print axioms theorem_A
+#print axioms p_tv
 
 #print NewtonI.Specification.TheoremA
 #print axioms NewtonI.Specification.verified
@@ -99,6 +99,6 @@ For the broader check, the following command first replays the library over Math
 python3 scripts/export_check.py --all-local
 ```
 
-Each check writes logs under `verification/`. The main verification produces `paths.log` with reference chains from each revised proof to the named checkpoints. A checkpoint can lie on both paths, on one or on neither. The default thread count is two. The export includes transitive dependencies and may require significant additional memory and disk space. Use `--checkers leanchecker-paranoid nanoda_bin` for just these two checks, or `--keep-export` to retain the generated file.
+Each check writes logs under `verification/`. The main verification produces `paths.log` with reference chains from each proof to the named checkpoints. A checkpoint can lie on both paths, on one or on neither. The default thread count is two. The export includes transitive dependencies and may require significant additional memory and disk space. Use `--checkers leanchecker-paranoid nanoda_bin` for just these two checks, or `--keep-export` to retain the generated file.
 
 [The audit report](AUDIT.md) records the source version, verification scope, proof adaptations and results. [NewtonI.lean](NewtonI.lean) imports the whole development. The included [CoulombR3](CoulombR3/) and [ColdMeanField](ColdMeanField/) sources are the transitive local dependencies required to build this project.

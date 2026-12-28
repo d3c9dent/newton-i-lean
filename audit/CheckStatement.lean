@@ -350,32 +350,32 @@ proof and distinguishes them from alternative formulations. -/
 #check @NewtonI.Physical.PinLedger.l_goodtimes_list
 #print axioms NewtonI.Physical.PinLedger.l_goodtimes_list
 
-/-! Revised path quantifiers and tail event. -/
-#print NewtonI.Specification.Review.FixedLimits
-#print NewtonI.Specification.Review.FixedLabels
-#print NewtonI.Specification.Review.maxPeak
-#print NewtonI.Specification.Review.TheoremA_revised
-#print NewtonI.Specification.Review.TVConclusion
-#print NewtonI.Specification.Review.PropositionTV
-#check @NewtonI.Specification.Review.counts
-#print axioms NewtonI.Specification.Review.counts
-#check @NewtonI.Specification.Review.recover
-#print axioms NewtonI.Specification.Review.recover
-#check @NewtonI.Specification.Review.from_counts
-#print axioms NewtonI.Specification.Review.from_counts
-#check @NewtonI.Specification.Review.fixedLabels_iff
-#print axioms NewtonI.Specification.Review.fixedLabels_iff
-#check @NewtonI.Specification.Review.all_labels_iff
-#print axioms NewtonI.Specification.Review.all_labels_iff
-#check @NewtonI.Specification.Review.maxPeak_eq
-#print axioms NewtonI.Specification.Review.maxPeak_eq
-#check @NewtonI.Specification.Review.statement_iff
-#print axioms NewtonI.Specification.Review.statement_iff
-#check @NewtonI.Specification.Review.theorem_A_revised
-#print axioms NewtonI.Specification.Review.theorem_A_revised
-#check @NewtonI.Specification.Review.fixed_label_statement
-#print axioms NewtonI.Specification.Review.fixed_label_statement
-#check @NewtonI.Specification.Review.p_tv_of_label_rate
-#print axioms NewtonI.Specification.Review.p_tv_of_label_rate
-#check @NewtonI.Specification.Review.p_tv_revised
-#print axioms NewtonI.Specification.Review.p_tv_revised
+/-! Fixed-label path quantifiers and tail event. -/
+#print NewtonI.Specification.Paper.FixedLimits
+#print NewtonI.Specification.Paper.FixedLabels
+#print NewtonI.Specification.Paper.maxPeak
+#print NewtonI.Specification.Paper.TheoremA
+#print NewtonI.Specification.Paper.TVConclusion
+#print NewtonI.Specification.Paper.PropositionTV
+#check @NewtonI.Specification.Paper.counts
+#print axioms NewtonI.Specification.Paper.counts
+#check @NewtonI.Specification.Paper.recover
+#print axioms NewtonI.Specification.Paper.recover
+#check @NewtonI.Specification.Paper.from_counts
+#print axioms NewtonI.Specification.Paper.from_counts
+#check @NewtonI.Specification.Paper.fixedLabels_iff
+#print axioms NewtonI.Specification.Paper.fixedLabels_iff
+#check @NewtonI.Specification.Paper.all_labels_iff
+#print axioms NewtonI.Specification.Paper.all_labels_iff
+#check @NewtonI.Specification.Paper.maxPeak_eq
+#print axioms NewtonI.Specification.Paper.maxPeak_eq
+#check @NewtonI.Specification.Paper.statement_iff
+#print axioms NewtonI.Specification.Paper.statement_iff
+#check @NewtonI.Specification.Paper.theorem_A
+#print axioms NewtonI.Specification.Paper.theorem_A
+#check @NewtonI.Specification.Paper.fixed_label_statement
+#print axioms NewtonI.Specification.Paper.fixed_label_statement
+#check @NewtonI.Specification.Paper.p_tv_of_label_rate
+#print axioms NewtonI.Specification.Paper.p_tv_of_label_rate
+#check @NewtonI.Specification.Paper.p_tv
+#print axioms NewtonI.Specification.Paper.p_tv
